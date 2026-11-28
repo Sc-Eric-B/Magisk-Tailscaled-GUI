@@ -49,7 +49,7 @@
 使用 JDK 17+、Android SDK 36、项目 Gradle Wrapper：
 
 ```sh
-./gradlew testOptimizedUnitTest assembleOptimized lintOptimized
+./gradlew testDebugUnitTest assembleOptimized lintOptimized
 ```
 
 自动构建会运行参数安全与模块启动命令的单元测试，并上传经过裁剪的优化 APK。构建不会使用上游签名密钥、Telegram 通知或发布到上游仓库。
