@@ -12,7 +12,7 @@
 
 ## 安装与操作
 
-构建产物位于本仓库 Actions 的 `TailControl-Integrated-debug` 附件。下载并解压后安装 `universal.apk` 或 `arm64-v8a.apk` 对应文件即可，只需安装一个。调试构建适合验证；不同构建环境的调试签名可能不同，不能保证覆盖安装。应用包名为 `top.cenmin.tailcontrol.integrated`，可与上游 TailControl 共存，但不要同时操作服务。
+构建产物位于本仓库 Actions 的 `TailControl-Integrated-optimized` 附件。下载并解压后安装 `universal.apk` 或 `arm64-v8a.apk` 对应文件即可，只需安装一个。优化构建开启 R8 代码裁剪和资源裁剪，关闭调试功能、不包含 Compose 调试工具。当前使用调试证书签名，适合验证；不同构建环境的签名可能不同，不能保证覆盖安装。若提示签名不一致，只需卸载旧 GUI 后安装新版；模块及模块登录状态不受影响，但 GUI 自身设置需重新配置。应用包名为 `top.cenmin.tailcontrol.integrated`，可与上游 TailControl 共存，但不要同时操作服务。
 
 1. 先安装并启用完整模块、重启，再安装 GUI 并授权 root。
 2. 已登录设备打开 GUI 即可查看节点；新设备进入账号页登录并打开授权链接。
@@ -49,7 +49,7 @@
 使用 JDK 17+、Android SDK 36、项目 Gradle Wrapper：
 
 ```sh
-./gradlew testDebugUnitTest assembleDebug
+./gradlew testOptimizedUnitTest assembleOptimized lintOptimized
 ```
 
-自动构建会运行参数安全与模块启动命令的单元测试，并上传调试 APK。构建不会使用上游签名密钥、Telegram 通知或发布到上游仓库。
+自动构建会运行参数安全与模块启动命令的单元测试，并上传经过裁剪的优化 APK。构建不会使用上游签名密钥、Telegram 通知或发布到上游仓库。

@@ -22,11 +22,11 @@ android {
         val buildNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()
         val shortSha = System.getenv("GITHUB_SHA")?.take(7) ?: "unknown"
 
-        versionCode = 11
+        versionCode = 12
         versionName = if (isCI && buildNumber != null) {
-            "2.1.1-integrated.1-dev.${buildNumber}.${shortSha}"
+            "2.1.1-integrated.2-dev.${buildNumber}.${shortSha}"
         } else {
-            "2.1.1-integrated.1"
+            "2.1.1-integrated.2"
         }
 
         vectorDrawables { useSupportLibrary = true }
@@ -62,6 +62,15 @@ android {
     }
 
     buildTypes {
+        // Installable, release-optimized validation build; no Compose debug tooling.
+        create("optimized") {
+            isDebuggable = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
         release {
             signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
