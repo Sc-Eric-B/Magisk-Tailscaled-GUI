@@ -49,6 +49,7 @@ fun AccountsScreen(
 ) {
     val ui by viewModel.ui.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val switchingText = stringResource(R.string.switching)
 
     Scaffold(
         topBar = {
@@ -70,7 +71,7 @@ fun AccountsScreen(
             items(ui.accounts, key = { it.id }) { item ->
                 AccountCard(item) {
                     if (!item.isCurrent) {
-                        Toast.makeText(context, context.getString(R.string.switching), Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, switchingText, Toast.LENGTH_SHORT).show()
                         viewModel.switchAccount(item.id)
                     }
                 }
