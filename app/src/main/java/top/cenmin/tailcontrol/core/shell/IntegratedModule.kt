@@ -6,7 +6,7 @@ object IntegratedModule {
     const val DATA = "/data/adb/tailscale-integrated"
     const val CLI = "/system/bin/sh $DIR/cli.sh"
     const val MANAGER = "nsenter -t 1 -m -- /system/bin/sh $DIR/manager.sh"
-    const val GUARD = "[ -f $DIR/standalone ] && [ -f $DIR/manager.sh ] && [ -x $DIR/bin/tailscale ] || { echo 'Install Tailscale Integrated v3.1.1 or later and grant this app root access.' >&2; exit 1; }"
+    const val GUARD = "[ -f $DIR/standalone ] && [ -f $DIR/manager.sh ] && [ -f $DIR/route-guard.sh ] && [ -x $DIR/bin/tailscale ] || { echo 'Install Tailscale Integrated v3.1.1 or later and grant this app root access.' >&2; exit 1; }"
 
     val start: String = """
         $GUARD
