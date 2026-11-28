@@ -7,7 +7,7 @@ package top.cenmin.tailcontrol.core.log
  *  - label: 给 UI 直接显示的字符串（已包含大小，如 "app.log.1 (123 KB)"）
  *  - sizeBytes: 文件大小，便于 UI 拒绝加载过大文件
  *  - isCurrent: true 表示这是 "Live"
- *  - path: 仅对非 Live 有意义；App 是绝对本地路径，Tailscaled/Runs 是 /data/adb/tailscale/run/ 下的绝对路径
+ *  - path: 仅对非 Live 有意义；App 是绝对本地路径，Tailscaled/Runs 是 /data/adb/tailscale-integrated/ 下的绝对路径
  */
 data class LogArchive(
     val id: String,

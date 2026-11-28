@@ -52,6 +52,7 @@ class FileShareViewModel @Inject constructor(
     val ui: StateFlow<FileShareUiState> = _ui.asStateFlow()
 
     private var transferJob: Job? = null
+    @Volatile private var transferProcess: Process? = null
     private var refreshJob: Job? = null
 
     fun bind(uri: Uri) {
@@ -127,7 +128,7 @@ class FileShareViewModel @Inject constructor(
             val stderr = mutableListOf<String>()
 
             try {
-                val process = Runtime.getRuntime().exec(arrayOf("su", "-c", cmd))
+                val process = Runtime.getRuntime().exec(arrayOf("su", "-c", cmd)).also { transferProcess = it }
 
                 // 分块写入 stdin 并实时更新进度
                 val writeJob = viewModelScope.launch(Dispatchers.IO) {
@@ -221,7 +222,7 @@ class FileShareViewModel @Inject constructor(
             val stderr = mutableListOf<String>()
             try {
                 // libsu 不暴露 stdin 写入，这里用 Runtime.exec 直接拿到 outputStream 把 content 流写过去
-                val process = Runtime.getRuntime().exec(arrayOf("su", "-c", cmd))
+                val process = Runtime.getRuntime().exec(arrayOf("su", "-c", cmd)).also { transferProcess = it }
 
                 // stdin
                 val stdinJob = viewModelScope.launch(Dispatchers.IO) {
@@ -391,8 +392,9 @@ class FileShareViewModel @Inject constructor(
     fun confirmCancel(onComplete: () -> Unit) {
         _ui.value = _ui.value.copy(cancelDialogOpen = false, processingDialog = true)
         viewModelScope.launch(Dispatchers.IO) {
-            tailRepo.killAllTailscale()
-            tailRepo.up()
+            transferJob?.cancel()
+            transferProcess?.destroy()
+            transferProcess = null
             withContext(Dispatchers.Main) {
                 _ui.value = _ui.value.copy(
                     processingDialog = false,
@@ -426,6 +428,7 @@ class FileShareViewModel @Inject constructor(
     override fun onCleared() {
         super.onCleared()
         transferJob?.cancel()
+        transferProcess?.destroy()
         refreshJob?.cancel()
     }
 }

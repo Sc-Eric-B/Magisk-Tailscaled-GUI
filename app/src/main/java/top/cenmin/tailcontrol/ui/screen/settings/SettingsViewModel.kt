@@ -27,6 +27,7 @@ data class SettingsUiState(
     val sshUpdating: Boolean = false,
     val binaries: BinaryPaths? = null,
     val moduleStatus: String = "",
+    val moduleBusy: Boolean = false,
 )
 
 @HiltViewModel
@@ -75,6 +76,20 @@ class SettingsViewModel @Inject constructor(
             runCatching {
                 _ui.value = _ui.value.copy(binaries = tailRepo.resolveBinaries(), moduleStatus = tailRepo.moduleStatus())
             }
+        }
+    }
+
+    fun manageService(action: String) {
+        if (_ui.value.moduleBusy) return
+        _ui.value = _ui.value.copy(moduleBusy = true)
+        viewModelScope.launch(Dispatchers.IO) {
+            val result = when (action) {
+                "start" -> tailRepo.daemonStart()
+                "stop" -> tailRepo.daemonStop()
+                else -> tailRepo.daemonRestart()
+            }
+            _ui.value = _ui.value.copy(moduleBusy = false, saveError = if (result.ok) null else result.text.ifBlank { "Module command failed" })
+            refreshIdentity()
         }
     }
 

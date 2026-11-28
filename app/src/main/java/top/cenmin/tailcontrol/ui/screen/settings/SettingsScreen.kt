@@ -147,7 +147,13 @@ fun SettingsScreen(
                 Column(Modifier.padding(16.dp)) {
                     Text("完整模块状态 / Module status", style = MaterialTheme.typography.titleMedium)
                     Text(ui.moduleStatus.ifBlank { "读取中 / Loading" }, style = MaterialTheme.typography.bodySmall)
-                    TextButton(onClick = viewModel::refreshIdentity) { Text("刷新 / Refresh") }
+                    TextButton(onClick = viewModel::refreshIdentity, enabled = !ui.moduleBusy) { Text("刷新 / Refresh") }
+                    Row {
+                        TextButton(onClick = { viewModel.manageService("start") }, enabled = !ui.moduleBusy) { Text("启动服务") }
+                        TextButton(onClick = { viewModel.manageService("stop") }, enabled = !ui.moduleBusy) { Text("停止服务") }
+                        TextButton(onClick = { viewModel.manageService("restart") }, enabled = !ui.moduleBusy) { Text("重启服务") }
+                    }
+                    if (ui.moduleBusy) Text("正在操作，请稍候 / Working…")
                 }
             }
 

@@ -70,11 +70,11 @@ class TailscaleRepository @Inject constructor(
     suspend fun up(args: String = ""): CommandResult {
         val started = daemonStart()
         if (!started.ok) return started
-        return configure("up --timeout=15s", args)
+        return configure("up", args)
     }
     suspend fun down(): CommandResult = shell.exec("${IntegratedModule.CLI} down")
     private suspend fun configure(command: String, args: String): CommandResult = try {
-        shell.exec("${IntegratedModule.CLI} $command ${IntegratedModule.settingsArgs(args)}")
+        shell.exec("${IntegratedModule.CLI} $command ${IntegratedModule.settingsArgs(args)} ${if (command == "up") "--timeout=15s" else ""}")
     } catch (e: IllegalArgumentException) {
         CommandResult(false, 2, emptyList(), listOf(e.message.orEmpty()))
     }
@@ -135,7 +135,7 @@ class TailscaleRepository @Inject constructor(
         return out.lineSequence().count { it.isNotBlank() }
     }
 
-    /** 探测当前 tailscale 是否还支持 file 子命令（1.90+ 已删除）。 */
+    /** 探测当前 tailscale 是否还支持 file 子命令。 */
     suspend fun isFileCommandSupported(): Boolean {
         val r = shell.exec("${IntegratedModule.CLI} file --help")
         // 不存在时 stderr 含 "unknown subcommand: file"

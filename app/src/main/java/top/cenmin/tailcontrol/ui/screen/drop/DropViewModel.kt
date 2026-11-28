@@ -78,7 +78,7 @@ class DropViewModel @Inject constructor(
     fun setEnabled(target: Boolean) {
         viewModelScope.launch {
             if (target && !_ui.value.fileCommandSupported) {
-                _ui.value = _ui.value.copy(errorToast = "tailscale 1.90+ removed `file` subcommand")
+                _ui.value = _ui.value.copy(errorToast = "Module CLI does not support TailDrop")
                 return@launch
             }
             if (target && _ui.value.tailscaleState !is BackendState.Running) {
@@ -148,7 +148,7 @@ class DropViewModel @Inject constructor(
 
     fun confirmKillProcesses() {
         viewModelScope.launch(Dispatchers.IO) {
-            tailRepo.killAllTailscale()
+            dropRepo.stopFileGet()
             prefs.setDropEnabled(false)
             // 同时停 drop 服务
             val intent = Intent(app, DropProtectService::class.java).apply {

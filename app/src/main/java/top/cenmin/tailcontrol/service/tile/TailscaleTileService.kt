@@ -56,7 +56,7 @@ class TailscaleTileService : TileService() {
                 BackendState.Running -> R.string.status_service_stopped to suspend { tailRepo.down() }
                 BackendState.Stopped, BackendState.Starting -> R.string.status_service_starting to suspend { tailRepo.up(); Unit }
                 BackendState.NeedsLogin -> R.string.status_service_needslogin to suspend { /* no-op */ }
-                else -> R.string.status_service_starting to suspend { tailRepo.daemonRestart(); tailRepo.up(); Unit }
+                else -> R.string.status_service_starting to suspend { tailRepo.up(); Unit }
             }
             main.post {
                 Toast.makeText(applicationContext, "Tailscale: ${getString(toastRes)}", Toast.LENGTH_SHORT).show()
