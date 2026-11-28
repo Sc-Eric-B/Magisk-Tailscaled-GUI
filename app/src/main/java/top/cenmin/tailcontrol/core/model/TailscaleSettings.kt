@@ -15,7 +15,7 @@ data class TailscaleSettings(
     fun toCliArgs(): String {
         val args = mutableListOf(
             "--accept-routes=$acceptRoutes",
-            "--accept-dns=$acceptDns",
+            "--accept-dns=false",
             "--advertise-exit-node=$advertiseExitNode",
             "--exit-node=${shellQuote(exitNode)}",
             "--advertise-routes=${shellQuote(advertiseRoutes)}",

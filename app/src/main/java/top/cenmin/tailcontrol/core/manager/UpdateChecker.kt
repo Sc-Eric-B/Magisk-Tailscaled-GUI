@@ -25,7 +25,7 @@ class UpdateChecker @Inject constructor(
         isLenient = true
     }
 
-    private val GITHUB_API_URL = "https://api.github.com/repos/ArchChen1/Magisk-Tailscaled-GUI/releases/latest"
+    private val GITHUB_API_URL = "https://api.github.com/repos/Sc-Eric-B/Magisk-Tailscaled-GUI/releases/latest"
 
     suspend fun checkUpdate(): Result<CheckUpdateResult> = withContext(Dispatchers.IO) {
         try {
@@ -66,7 +66,7 @@ class UpdateChecker @Inject constructor(
     fun openReleasesPage() {
         val intent = Intent(
             Intent.ACTION_VIEW,
-            "https://github.com/ArchChen1/Magisk-Tailscaled-GUI/releases/latest".toUri()
+            "https://github.com/Sc-Eric-B/Magisk-Tailscaled-GUI/releases/latest".toUri()
         )
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
         context.startActivity(intent)

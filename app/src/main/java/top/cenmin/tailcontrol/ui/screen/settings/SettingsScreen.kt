@@ -143,6 +143,14 @@ fun SettingsScreen(
                 }
             }
 
+            ElevatedCard(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp)) {
+                    Text("完整模块状态 / Module status", style = MaterialTheme.typography.titleMedium)
+                    Text(ui.moduleStatus.ifBlank { "读取中 / Loading" }, style = MaterialTheme.typography.bodySmall)
+                    TextButton(onClick = viewModel::refreshIdentity) { Text("刷新 / Refresh") }
+                }
+            }
+
             // Toggle settings
             ElevatedCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(8.dp)) {
@@ -150,10 +158,7 @@ fun SettingsScreen(
                         label = "${stringResource(R.string.subnet)} (--accept-routes)",
                         checked = ui.settings.acceptRoutes,
                     ) { v -> viewModel.update { it.copy(acceptRoutes = v) } }
-                    CheckRow(
-                        label = "${stringResource(R.string.accept_dns)} (--accept-dns)",
-                        checked = ui.settings.acceptDns,
-                    ) { v -> viewModel.update { it.copy(acceptDns = v) } }
+                    Text("DNS 接管已关闭；节点名称由模块 hosts / CMFA 同步。\nSystem DNS takeover is disabled.", modifier = Modifier.padding(12.dp))
                     CheckRow(
                         label = "${stringResource(R.string.advertise_exit_node)} (--advertise-exit-node)",
                         checked = ui.settings.advertiseExitNode,
@@ -276,7 +281,7 @@ fun SettingsScreen(
                         val missing = stringResource(R.string.binary_path_missing)
                         BinaryRow("tailscale", ui.binaries?.tailscale ?: missing)
                         BinaryRow("tailscaled", ui.binaries?.tailscaled ?: missing)
-                        BinaryRow("tailscaled.service", ui.binaries?.service ?: missing)
+                        BinaryRow("manager.sh", ui.binaries?.service ?: missing)
                     }
                 }
             }
@@ -322,7 +327,7 @@ fun SettingsScreen(
                             onClick = {
                                 val intent = android.content.Intent(
                                     android.content.Intent.ACTION_VIEW,
-                                    "https://github.com/ArchChen1/Magisk-Tailscaled-GUI".toUri()
+                                    "https://github.com/Sc-Eric-B/Magisk-Tailscaled-GUI".toUri()
                                 )
                                 context.startActivity(intent)
                             }

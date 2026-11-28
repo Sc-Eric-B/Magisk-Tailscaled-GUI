@@ -19,6 +19,8 @@ import javax.inject.Inject
 data class HomeUiState(
     val status: TailscaleStatus = TailscaleStatus(),
     val isRefreshing: Boolean = false,
+    val commandError: String? = null,
+    val changingConnection: Boolean = false,
     val countdownSeconds: Int = 0,
     val dismissedHealthCheck: Set<String> = emptySet(),
 )
@@ -88,19 +90,21 @@ class HomeViewModel @Inject constructor(
     }
 
     fun toggleTailscale() {
+        if (_state.value.changingConnection) return
+        _state.value = _state.value.copy(changingConnection = true, commandError = null)
         viewModelScope.launch(Dispatchers.IO) {
-            when (_state.value.status.backendState) {
+            val result = when (_state.value.status.backendState) {
                 BackendState.Running, BackendState.Starting -> repo.down()
                 BackendState.Stopped, BackendState.NeedsLogin -> repo.up()
                 BackendState.DaemonOffline -> {
-                    repo.daemonStart()
                     repo.up()
                 }
                 else -> {
-                    repo.daemonRestart()
-                    repo.up()
+                    val result = repo.daemonRestart()
+                    if (result.ok) repo.up() else result
                 }
             }
+            _state.value = _state.value.copy(changingConnection = false, commandError = if (result.ok) null else result.text.ifBlank { "Module command failed" })
             refreshOnce()
         }
     }

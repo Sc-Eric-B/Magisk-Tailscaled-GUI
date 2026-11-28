@@ -122,19 +122,20 @@ fun ExperimentalScreen(
                                 style = MaterialTheme.typography.titleMedium,
                             )
                             Text(
-                                stringResource(R.string.experimental_altrepo_desc),
+                                "路由由完整模块自动管理，无需 GUI 注入 / Managed by the module",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                         Switch(
-                            checked = ui.altRepoOptimization,
+                            checked = false,
+                            enabled = false,
                             onCheckedChange = viewModel::setAltRepoOptimization,
                         )
                     }
 
                     // 路由操作按钮区：仅在 AltRepo 开启时显示
-                    if (ui.altRepoOptimization) {
+                    if (false) {
                         Spacer(Modifier.height(12.dp))
 
                         Row(

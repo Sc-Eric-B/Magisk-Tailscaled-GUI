@@ -39,7 +39,7 @@ class TailControlApplication : Application() {
         }
 
         // 共享主 Shell 配置：每个进程缓存一个 su 进程，所有 Shell.cmd(...) 复用。
-        Shell.enableVerboseLogging = BuildConfig.DEBUG
+        Shell.enableVerboseLogging = false
         Shell.setDefaultBuilder(
             Shell.Builder.create()
                 .setFlags(Shell.FLAG_MOUNT_MASTER)

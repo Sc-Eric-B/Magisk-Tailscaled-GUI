@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import top.cenmin.tailcontrol.core.model.ConflictBehavior
 import top.cenmin.tailcontrol.core.shell.RootShell
+import top.cenmin.tailcontrol.core.shell.IntegratedModule
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -30,26 +31,21 @@ class DropRepository @Inject constructor(
     }
 
     suspend fun startFileGet(path: String, behavior: ConflictBehavior): Int? {
-        // 先确保不会有过多 tailscale 进程
-        val count = shell.exec("pgrep -x tailscale").out.count { it.isNotBlank() }
-        if (count >= 5) shell.exec("pkill -9 -x tailscale")
-
-        val cmd = "nohup tailscale file get --conflict=${behavior.cliValue} --loop $path >/dev/null 2>&1 & echo \$!"
-        val ppidLine = shell.execText(cmd).trim()
-        val ppid = ppidLine.toIntOrNull() ?: return null
-
-        // 找到实际子进程 PID
-        val ps = shell.execText("ps -A | grep $ppid")
-        val regex = Regex("\\s*(\\d+)\\s+$ppid\\s+.*tailscale")
-        val realPid = regex.find(ps)?.groupValues?.get(1)?.toIntOrNull()
-        prefs.rememberDropRuntime(path, behavior, realPid)
-        return realPid ?: ppid
+        if (!shell.exec("${IntegratedModule.CLI} file --help").ok) {
+            appendLog("This module CLI does not support TailDrop.")
+            return null
+        }
+        stopFileGet()
+        val cmd = "nohup ${IntegratedModule.CLI} file get --conflict=${behavior.cliValue} --loop ${IntegratedModule.quote(path)} </dev/null >/dev/null 2>&1 & echo \$!"
+        val pid = shell.execText(cmd).trim().toIntOrNull() ?: return null
+        prefs.rememberDropRuntime(path, behavior, pid)
+        return pid
     }
 
     suspend fun stopFileGet() {
         val (_, _, pid) = prefs.loadDropRuntime()
         if (pid != null && pid > 0) {
-            shell.exec("kill $pid")
+            shell.exec("[ \"\$(readlink /proc/$pid/exe)\" = ${IntegratedModule.DIR}/bin/tailscale ] && tr '\\000' ' ' </proc/$pid/cmdline | grep -q ' file get ' && kill $pid")
         }
         prefs.clearDropPid()
     }

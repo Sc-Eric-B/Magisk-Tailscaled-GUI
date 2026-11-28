@@ -63,6 +63,7 @@ class AccountsViewModel @Inject constructor(
         )
         loginJob = viewModelScope.launch(Dispatchers.IO) {
             tailRepo.login(extraArgs).collect { line ->
+                _ui.value = _ui.value.copy(loginDialogText = line)
                 if (line.contains("https://")) {
                     val url = "https://" + line.substringAfter("https://").substringBefore(' ').trim()
                     _ui.value = _ui.value.copy(loginUrl = url, loginDialogText = url)

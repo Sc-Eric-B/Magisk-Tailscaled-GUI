@@ -26,6 +26,7 @@ data class SettingsUiState(
     val sshServerEnabled: Boolean = false,
     val sshUpdating: Boolean = false,
     val binaries: BinaryPaths? = null,
+    val moduleStatus: String = "",
 )
 
 @HiltViewModel
@@ -72,7 +73,7 @@ class SettingsViewModel @Inject constructor(
             }
             // 二进制实际路径（兜底 PATH 之后 shell 会调用的那个）
             runCatching {
-                _ui.value = _ui.value.copy(binaries = tailRepo.resolveBinaries())
+                _ui.value = _ui.value.copy(binaries = tailRepo.resolveBinaries(), moduleStatus = tailRepo.moduleStatus())
             }
         }
     }
@@ -98,8 +99,8 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             val s = _ui.value.settings
             val r = tailRepo.set(s.toCliArgs())
-            if (!r.ok && r.text.isNotBlank()) {
-                _ui.value = _ui.value.copy(saveError = r.text)
+            if (!r.ok) {
+                _ui.value = _ui.value.copy(saveError = r.text.ifBlank { "Module command failed" })
             } else {
                 prefs.saveTailscaleSettings(s)
                 _ui.value = _ui.value.copy(saveSuccess = true)

@@ -99,11 +99,11 @@ class DropProtectService : Service() {
             }
             updateNotification(getString(R.string.Daemon_running))
 
-            // Sanity: kill bloated tailscale forks
-            val n = tailRepo.pgrepTailscaleCount()
-            if (n >= 5) {
-                tailRepo.killAllTailscale()
-                Timber.d("[drop] too many tailscale forks (%d), pkill", n)
+            if (!tailRepo.isFileCommandSupported()) {
+                dropRepo.appendLog("Module CLI does not support TailDrop")
+                dropRepo.stopFileGet()
+                stopSelf()
+                return@launch
             }
 
             while (isActive) {

@@ -14,7 +14,7 @@ android {
     buildToolsVersion = "36.0.0"
 
     defaultConfig {
-        applicationId = "top.cenmin.tailcontrol"
+        applicationId = "top.cenmin.tailcontrol.integrated"
         minSdk = 29
         targetSdk = 36
 
@@ -22,11 +22,11 @@ android {
         val buildNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()
         val shortSha = System.getenv("GITHUB_SHA")?.take(7) ?: "unknown"
 
-        versionCode = 10
+        versionCode = 11
         versionName = if (isCI && buildNumber != null) {
-            "2.1.1-dev.${buildNumber}.${shortSha}"
+            "2.1.1-integrated.1-dev.${buildNumber}.${shortSha}"
         } else {
-            "2.1.1"
+            "2.1.1-integrated.1"
         }
 
         vectorDrawables { useSupportLibrary = true }
@@ -113,6 +113,7 @@ kotlin {
 }
 
 dependencies {
+    testImplementation("junit:junit:4.13.2")
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.splashscreen)

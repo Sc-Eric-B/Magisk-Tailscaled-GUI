@@ -22,6 +22,7 @@ import top.cenmin.tailcontrol.core.model.TailscaleDevice
 import top.cenmin.tailcontrol.service.FileTransferService
 import javax.inject.Inject
 import com.topjohnwu.superuser.Shell
+import top.cenmin.tailcontrol.core.shell.IntegratedModule
 
 data class FileShareUiState(
     val fileUri: Uri? = null,
@@ -118,7 +119,11 @@ class FileShareViewModel @Inject constructor(
         _ui.value = _ui.value.copy(transferring = true, progressPercent = 0, progressText = "0%")
 
         transferJob = viewModelScope.launch(Dispatchers.IO) {
-            val cmd = "tailscale file cp --verbose --name \"$fileName\" - ${peer.name}:"
+            if (!tailRepo.isFileCommandSupported()) {
+                _ui.value = _ui.value.copy(transferring = false, progressText = "Module CLI does not support TailDrop")
+                return@launch
+            }
+            val cmd = "${IntegratedModule.GUARD}; ${IntegratedModule.CLI} file cp --verbose --name ${IntegratedModule.quote(fileName)} - ${IntegratedModule.quote(peer.name + ":")}"
             val stderr = mutableListOf<String>()
 
             try {
@@ -208,7 +213,11 @@ class FileShareViewModel @Inject constructor(
         _ui.value = _ui.value.copy(transferring = true, progressPercent = 0, progressText = "0%")
 
         transferJob = viewModelScope.launch(Dispatchers.IO) {
-            val cmd = "tailscale file cp --verbose --name \"$fileName\" - ${peer.name}:"
+            if (!tailRepo.isFileCommandSupported()) {
+                _ui.value = _ui.value.copy(transferring = false, progressText = "Module CLI does not support TailDrop")
+                return@launch
+            }
+            val cmd = "${IntegratedModule.GUARD}; ${IntegratedModule.CLI} file cp --verbose --name ${IntegratedModule.quote(fileName)} - ${IntegratedModule.quote(peer.name + ":")}"
             val stderr = mutableListOf<String>()
             try {
                 // libsu 不暴露 stdin 写入，这里用 Runtime.exec 直接拿到 outputStream 把 content 流写过去

@@ -24,38 +24,12 @@ data class CommandResult(
 @Singleton
 class RootShell @Inject constructor() {
 
-    // 缓存 tailscale 命令是否可用
-    private var tailscaleAvailable: Boolean? = null
-
     suspend fun isRoot(): Boolean = withContext(Dispatchers.IO) {
         runCatching { Shell.getShell().isRoot }.getOrDefault(false)
     }
 
-    // 检测 tailscale 命令是否可用（带缓存）
-    private fun isTailscaleAvailable(): Boolean {
-        tailscaleAvailable?.let { return it }
-        val result = runCatching {
-            val r = Shell.cmd("which tailscale").exec()
-            r.isSuccess && r.out.isNotEmpty()
-        }.getOrDefault(false)
-        tailscaleAvailable = result
-        return result
-    }
-
-    // 判断命令是否需要使用 fallback PATH
-    private fun needsFallbackPath(cmd: String): Boolean {
-        // 只对 tailscale 相关命令进行检测
-        if (!cmd.contains("tailscale", ignoreCase = true)) return false
-        return !isTailscaleAvailable()
-    }
-
     suspend fun exec(cmd: String): CommandResult = withContext(Dispatchers.IO) {
-        // 根据检测结果决定是否使用 fallback PATH
-        val finalCmd = if (needsFallbackPath(cmd)) {
-            withFallbackPath(cmd)
-        } else {
-            cmd
-        }
+        val finalCmd = "( ${IntegratedModule.GUARD}\n$cmd\n)"
 
         // 执行命令
         runCatching {
@@ -76,12 +50,7 @@ class RootShell @Inject constructor() {
      * 后 libsu 的 JobTask.setResult 仍试图向其提交回调，触发 RejectedExecutionException。
      */
     fun stream(cmd: String): Flow<String> = callbackFlow {
-        // 根据检测结果决定是否使用 fallback PATH
-        val finalCmd = if (needsFallbackPath(cmd)) {
-            withFallbackPath(cmd)
-        } else {
-            cmd
-        }
+        val finalCmd = "( ${IntegratedModule.GUARD}\n$cmd\n)"
 
         val shell = Shell.Builder.create().build()
         val outCb = object : CallbackList<String>() {
@@ -108,13 +77,4 @@ class RootShell @Inject constructor() {
         }
     }.flowOn(Dispatchers.IO)
 
-    // 兜底 PATH：KernelSU / 未挂载的 Magisk 环境下 /data/adb/modules/*/system/bin 不会进
-    // PATH，导致 `tailscale` / `tailscaled.service` 找不到。把模块实际安装目录直接挂上去。
-    private fun withFallbackPath(cmd: String): String =
-        $$"PATH=$$FALLBACK_PATH:$PATH $$cmd"
-
-    private companion object {
-        const val FALLBACK_PATH =
-            "/data/adb/tailscale/bin:/data/adb/tailscale/scripts:/data/adb/modules/magisk-tailscaled/system/bin"
-    }
 }

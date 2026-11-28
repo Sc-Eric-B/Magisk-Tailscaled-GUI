@@ -89,6 +89,7 @@ fun HomeScreen(
                         modifier = Modifier.padding(top = 12.dp),
                     )
                 }
+                ui.commandError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 StatusCard(
                     state = status.backendState,
                     online = self?.online == true,
@@ -101,6 +102,7 @@ fun HomeScreen(
 
                 Button(
                     onClick = viewModel::toggleTailscale,
+                    enabled = !ui.changingConnection,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(

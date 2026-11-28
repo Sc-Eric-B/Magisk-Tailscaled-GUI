@@ -3,7 +3,7 @@
     tools:ignore="MissingTranslation">
 
     <!-- App -->
-    <string name="app_name">TailControl</string>
+    <string name="app_name">TailControl Integrated</string>
     <string name="share_label">TailDrop</string>
 
     <!-- Navigation -->
