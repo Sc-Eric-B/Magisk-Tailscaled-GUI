@@ -12,7 +12,15 @@
 
 ## 安装与操作
 
-构建产物位于本仓库 Actions 的 `TailControl-Integrated-optimized` 附件。下载并解压后安装 `universal.apk` 或 `arm64-v8a.apk` 对应文件即可，只需安装一个。优化构建开启 R8 代码裁剪和资源裁剪，关闭调试功能、不包含 Compose 调试工具。当前使用调试证书签名，适合验证；不同构建环境的签名可能不同，不能保证覆盖安装。若提示签名不一致，只需卸载旧 GUI 后安装新版；模块及模块登录状态不受影响，但 GUI 自身设置需重新配置。应用包名为 `top.cenmin.tailcontrol.integrated`，可与上游 TailControl 共存，但不要同时操作服务。
+本分支移除了 GUI 的 Drop 页面及导航栏自定义中的 Drop 入口。旧版本恢复到 Drop 页面时会自动返回首页。系统文件分享入口、现有 Drop 快捷磁贴和后台组件不在本次页面移除范围内。
+
+优化构建继续开启 R8 与资源裁剪。从 **2.1.1-integrated.3** 起使用固定签名；私钥保存在仓库 Actions Secrets 和维护者本地备份中，不进入 Git。每次构建会校验 `signing-certificate.sha256`，缺失密钥或指纹不匹配时拒绝发布安装包。
+
+应用包名为 `top.cenmin.tailcontrol.integrated`。固定证书 SHA-256：`8a744afdd95b46126e31d397b5f8a0b8c17d37887f14e4e3aeea4388bf306cf7`。
+
+**首次从之前的临时调试签名版本升级：卸载旧 GUI，再安装本次 Release APK 并重新授予 root。不要卸载 Tailscale 模块。模块及登录状态保留；GUI 本地设置会重置。此后保留固定密钥，即可覆盖升级。**
+
+从 [Releases](https://github.com/Sc-Eric-B/Magisk-Tailscaled-GUI/releases) 下载安装包。PR 构建和未配置密钥的本地构建只能生成标有 `-unsigned` 的验证 APK，不能直接安装。
 
 1. 先安装并启用完整模块、重启，再安装 GUI 并授权 root。
 2. 已登录设备打开 GUI 即可查看节点；新设备进入账号页登录并打开授权链接。
@@ -52,4 +60,4 @@
 ./gradlew testDebugUnitTest assembleOptimized lintOptimized
 ```
 
-自动构建会运行参数安全与模块启动命令的单元测试，并上传经过裁剪的优化 APK。构建不会使用上游签名密钥、Telegram 通知或发布到上游仓库。
+自动构建会运行参数安全与模块启动命令的单元测试，并上传经过裁剪且通过固定签名校验的 APK；PR 构建不读取签名密钥，仅输出未签名验证包。构建不会使用上游签名密钥、Telegram 通知或发布到上游仓库。

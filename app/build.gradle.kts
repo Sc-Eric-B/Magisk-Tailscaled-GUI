@@ -18,16 +18,8 @@ android {
         minSdk = 29
         targetSdk = 36
 
-        val isCI = System.getenv("CI") == "true"
-        val buildNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()
-        val shortSha = System.getenv("GITHUB_SHA")?.take(7) ?: "unknown"
-
-        versionCode = 12
-        versionName = if (isCI && buildNumber != null) {
-            "2.1.1-integrated.2-dev.${buildNumber}.${shortSha}"
-        } else {
-            "2.1.1-integrated.2"
-        }
+        versionCode = 13
+        versionName = "2.1.1-integrated.3"
 
         vectorDrawables { useSupportLibrary = true }
     }
@@ -67,7 +59,8 @@ android {
             isDebuggable = false
             isMinifyEnabled = true
             isShrinkResources = true
-            signingConfig = signingConfigs.getByName("debug")
+            // Never generate a replacement signing key for an update.
+            signingConfig = if (System.getenv("STORE_FILE").isNullOrBlank()) null else signingConfigs.getByName("release")
             matchingFallbacks += listOf("release")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
@@ -101,7 +94,8 @@ androidComponents {
                 .firstOrNull { it.filterType.name == "ABI" }
                 ?.identifier
                 ?: "universal"
-            output.outputFileName.set("TailControl-${versionName}-${abi}.apk")
+            val unsignedSuffix = if (variant.buildType == "optimized" && System.getenv("STORE_FILE").isNullOrBlank()) "-unsigned" else ""
+            output.outputFileName.set("TailControl-${versionName}-${abi}${unsignedSuffix}.apk")
         }
     }
 }
